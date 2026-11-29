@@ -122,12 +122,51 @@ def kitty_session(entry, path):
     path.write_text("\n".join(lines) + "\n")
 
 
-CHROMIUM = {"chrome", "google-chrome", "google-chrome-stable", "google-chrome-beta", "chromium", "chromium-browser",
-            "brave", "brave-browser", "vivaldi", "vivaldi-bin", "microsoft-edge", "microsoft-edge-stable", "thorium-browser"}
+CHROMIUM_DATA = {"chrome": "google-chrome", "google-chrome": "google-chrome", "google-chrome-stable": "google-chrome",
+                 "google-chrome-beta": "google-chrome-beta", "chromium": "chromium", "chromium-browser": "chromium",
+                 "brave": "BraveSoftware/Brave-Browser", "brave-browser": "BraveSoftware/Brave-Browser",
+                 "vivaldi": "vivaldi", "vivaldi-bin": "vivaldi", "microsoft-edge": "microsoft-edge",
+                 "microsoft-edge-stable": "microsoft-edge", "thorium-browser": "thorium"}
+CHROMIUM = set(CHROMIUM_DATA)
+
+
+def chromium_data_dir(argv):
+    for a in argv[1:]:
+        if a.startswith("--user-data-dir="):
+            return Path(os.path.expanduser(a.split("=", 1)[1]))
+    sub = CHROMIUM_DATA.get(os.path.basename(argv[0]))
+    return Path.home() / ".config" / sub if sub else None
+
+
+def chromium_running(data_dir):
+    lock = data_dir / "SingletonLock"
+    if not lock.is_symlink():
+        return False
+    pid = os.readlink(lock).rsplit("-", 1)[-1]
+    return pid.isdigit() and Path(f"/proc/{pid}").exists()
+
+
+def mark_clean_exit(argv):
+    """Après un plantage, --restore-last-session ne restaure rien : on déclare la sortie propre."""
+    data_dir = chromium_data_dir(argv)
+    if not data_dir or not data_dir.is_dir() or chromium_running(data_dir):
+        return
+    for prefs in data_dir.glob("*/Preferences"):
+        data = json.loads(prefs.read_text())
+        if data.get("profile", {}).get("exit_type") != "Crashed":
+            continue
+        data["profile"]["exit_type"] = "Normal"
+        if DRY_RUN:
+            print(f"exit_type Crashed -> Normal : {prefs}")
+            continue
+        tmp = prefs.with_name("Preferences.restore-tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        tmp.replace(prefs)
 
 
 def restore_argv(argv):
     if argv and os.path.basename(argv[0]) in CHROMIUM and "--restore-last-session" not in argv:
+        mark_clean_exit(argv)
         return argv + ["--restore-last-session"]
     return argv
 
