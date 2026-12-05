@@ -43,7 +43,47 @@ if status is-interactive
     # share:begin fish-aliases
     alias ll='lsl'
     alias lla='lsl -a'
-    alias ls='eza --icons=auto --tree --level=1 --follow-symlinks --no-quotes '
+    function ls --description "eza listing that fills columns top to bottom, LS_ROWS (default 10) rows high before starting the next column"
+        set -l base eza --follow-symlinks --no-quotes
+        if not isatty stdout; or string match -qr -- '^-([^-]*[lT1xG]|-(long|tree|oneline|across|grid))' $argv
+            $base --icons=auto $argv
+            return
+        end
+        set -l items ($base -1 --color=always --icons=always $argv)
+        set -l st $pipestatus[1]
+        set -l n (count $items)
+        set -l maxrows 10
+        set -q LS_ROWS; and set maxrows $LS_ROWS
+        if test $n -le $maxrows; or contains -- '' $items
+            test $n -gt 0; and printf '%s\n' $items
+            return $st
+        end
+        set -l widths (string length --visible -- $items)
+        set -l widest (math max (string join ' ' $widths | string replace -a ' ' ,))
+        set -l fit (math "max(1, floor(($COLUMNS + 2) / ($widest + 2)))")
+        set -l rows (math "max($maxrows, ceil($n / $fit))")
+        set -l cols (math "ceil($n / $rows)")
+        set -l colw
+        for c in (seq $cols)
+            set -l first (math "($c - 1) * $rows + 1")
+            set -l last (math "min($n, $c * $rows)")
+            set -a colw (math max (string join , $widths[$first..$last]))
+        end
+        for r in (seq $rows)
+            set -l line ''
+            for c in (seq $cols)
+                set -l i (math "($c - 1) * $rows + $r")
+                test $i -gt $n; and break
+                set line "$line$items[$i]"
+                set -l next (math "$i + $rows")
+                if test $c -lt $cols; and test $next -le $n
+                    set line "$line"(string repeat -n (math "$colw[$c] - $widths[$i] + 2") ' ')
+                end
+            end
+            printf '%s\n' $line
+        end
+        return $st
+    end
     alias lsa='ls -a'
     alias lsl='eza --icons=auto --long --header --group -M'
     # share:end

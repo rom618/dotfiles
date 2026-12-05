@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Hook Claude Code SubagentStart/SubagentStop : un fichier par sous-agent en cours, lu par la barre."""
 import json
 import os
 import sys
@@ -7,7 +6,6 @@ from pathlib import Path
 
 
 def processus_claude():
-    """PID du processus claude qui lance le hook : la même conversation peut être ouverte dans deux fenêtres."""
     pid = os.getppid()
     while pid > 1:
         if Path(f"/proc/{pid}/comm").read_text().strip() == "claude":

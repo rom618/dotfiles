@@ -1,5 +1,4 @@
 #!/bin/sh
-# Note l'état d'un agent (running, done, waiting) pour la fenêtre kitty qui le porte ; la barre le lit.
 cat >/dev/null
 pid=$$
 while [ "$pid" -gt 1 ] && [ -z "$fenetre" ]; do

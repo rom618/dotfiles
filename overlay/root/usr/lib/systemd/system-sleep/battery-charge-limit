@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 case "$1" in
     post)
         for b in /sys/class/power_supply/BAT?/charge_control_end_threshold; do

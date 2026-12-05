@@ -1,4 +1,3 @@
-// Note dans la barre quickshell si pi travaille : running au début d'un tour, done quand il est au repos.
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";

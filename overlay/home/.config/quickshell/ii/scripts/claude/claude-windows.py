@@ -106,7 +106,6 @@ _last_replies = {}
 
 
 def last_reply(session_id):
-    """Identifiant de la dernière réponse de Claude, et vrai si le fil principal a fini son tour (Claude Code reste « busy » tant que des tâches de fond tournent)."""
     path = _transcripts.get(session_id)
     if path is None or not path.exists():
         path = next(Path.home().glob(f".claude/projects/*/{session_id}.jsonl"), None)
@@ -140,7 +139,6 @@ def last_reply(session_id):
 
 
 def transcript_running(path):
-    """Vrai si le sous-agent travaille encore : il attend un outil, ou un résultat d'outil récent attend sa suite."""
     st = path.stat()
     key = (st.st_mtime, st.st_size)
     cached = _last_entries.get(path)
@@ -169,7 +167,6 @@ _log_starts = {}
 
 
 def log_start(path):
-    """Heure du premier message du journal d'un sous-agent."""
     if path not in _log_starts:
         with path.open() as f:
             first = json.loads(f.readline())
@@ -178,7 +175,6 @@ def log_start(path):
 
 
 def running_subagents(session_id, pid):
-    """Sous-agents en cours lancés par ce processus claude : signalés par le hook (départ sans fin), sinon d'après leur journal."""
     now = time.time()
     start = started_at(pid)
     try:
