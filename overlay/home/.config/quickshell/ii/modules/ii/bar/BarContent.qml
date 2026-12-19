@@ -249,16 +249,6 @@ Item { // Bar content region
             }
         }
 
-        // Visual content
-        ScrollHint {
-            reveal: barRightSideMouseArea.hovered
-            icon: "volume_up"
-            tooltipText: Translation.tr("Scroll to change volume")
-            side: "right"
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-        }
-
         RowLayout {
             id: rightSectionRowLayout
             anchors.fill: parent

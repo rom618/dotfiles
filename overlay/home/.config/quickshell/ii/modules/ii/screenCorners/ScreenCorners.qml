@@ -78,6 +78,8 @@ Scope {
                     implicitWidth: Config.options.sidebar.cornerOpen.cornerRegionWidth
                     implicitHeight: Config.options.sidebar.cornerOpen.cornerRegionHeight
                     hoverEnabled: true
+                    onContainsMouseChanged: if (cornerWidget.isTop) GlobalStates.setBarHold(mouseArea, containsMouse)
+                    Component.onDestruction: GlobalStates.setBarHold(mouseArea, false)
                     onPositionChanged: {
                         if (!Config.options.sidebar.cornerOpen.clicklessCornerEnd) return;
                         const verticalOffset = Config.options.sidebar.cornerOpen.clicklessCornerVerticalOffset;
