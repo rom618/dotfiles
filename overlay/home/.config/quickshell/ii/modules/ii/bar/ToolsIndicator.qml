@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -53,7 +54,9 @@ MouseArea {
     readonly property string script: Quickshell.shellPath("scripts/tools/wolfram.py")
 
     onClicked: menuOpen = !menuOpen
+    Component.onDestruction: GlobalStates.setBarHold(root, false)
     onMenuOpenChanged: {
+        GlobalStates.setBarHold(root, menuOpen);
         // share:begin bar-themes
         ThemeSounds.play(menuOpen ? "popupOpen" : "popupClose");
         // share:end

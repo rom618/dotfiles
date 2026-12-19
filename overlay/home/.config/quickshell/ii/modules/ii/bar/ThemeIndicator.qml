@@ -1,3 +1,4 @@
+import qs
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.services
@@ -172,7 +173,9 @@ MouseArea {
         onLoadFailed: root.applied = {}
     }
 
+    Component.onDestruction: GlobalStates.setBarHold(root, false)
     onMenuOpenChanged: {
+        GlobalStates.setBarHold(root, menuOpen);
         if (menuOpen)
             listProc.running = true;
         ThemeSounds.play(menuOpen ? "popupOpen" : "popupClose");

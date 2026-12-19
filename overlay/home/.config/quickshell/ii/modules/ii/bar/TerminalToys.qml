@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -58,6 +59,8 @@ MouseArea {
         }
     }
     onClicked: menuOpen = !menuOpen
+    onMenuOpenChanged: GlobalStates.setBarHold(root, menuOpen)
+    Component.onDestruction: GlobalStates.setBarHold(root, false)
     Rectangle {
         anchors.centerIn: parent
         width: 28
