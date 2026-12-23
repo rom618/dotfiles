@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 cat >/dev/null
 pid=$$
 while [ "$pid" -gt 1 ] && [ -z "$fenetre" ]; do
