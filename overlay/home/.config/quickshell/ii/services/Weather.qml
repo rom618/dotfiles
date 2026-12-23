@@ -19,6 +19,10 @@ Singleton {
     property int retryCount: 0
     readonly property int maxRetries: 5
 
+    onGpsActiveChanged: {
+        if (root.gpsActive) positionSource.start();
+        else positionSource.stop();
+    }
     onUseUSCSChanged: {
         root.getData();
     }
